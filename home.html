@@ -1,24 +1,172 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Typing Speed Test</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeFlow - Multi-Theme Typing Test</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <div class="container">
-    <h1>Typing Speed Test</h1>
-    <div class="quote-display" id="quote"></div>
-    <textarea id="input" placeholder="Start typing here..."></textarea>
-    <div class="timer" id="timer">00:00</div>
-    <div class="results">
-      <p><strong>Words per minute:</strong> <span id="wpm">0</span></p>
-      <p><strong>Accuracy:</strong> <span id="accuracy">0%</span></p>
-      <p><strong>Characters:</strong> <span id="chars">0</span>/<span id="totalChars">0</span></p>
+<body class="theme-default">
+    <div class="container">
+        <!-- Theme Selector -->
+        <div class="theme-selector">
+            <div class="theme-button" id="theme-toggle">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                </svg>
+            </div>
+            <div class="theme-options" id="theme-options">
+                <div class="theme-option theme-default active" data-theme="default">
+                    <div class="theme-color"></div>
+                    <span class="theme-name">Default</span>
+                </div>
+                <div class="theme-option theme-light" data-theme="light">
+                    <div class="theme-color"></div>
+                    <span class="theme-name">Light</span>
+                </div>
+                <div class="theme-option theme-dark" data-theme="dark">
+                    <div class="theme-color"></div>
+                    <span class="theme-name">Dark</span>
+                </div>
+                <div class="theme-option theme-nature" data-theme="nature">
+                    <div class="theme-color"></div>
+                    <span class="theme-name">Nature</span>
+                </div>
+                <div class="theme-option theme-sunset" data-theme="sunset">
+                    <div class="theme-color"></div>
+                    <span class="theme-name">Sunset</span>
+                </div>
+                <div class="theme-option theme-ocean" data-theme="ocean">
+                    <div class="theme-color"></div>
+                    <span class="theme-name">Ocean</span>
+                </div>
+            </div>
+        </div>
+        
+        <header>
+            <div class="logo">
+                <div class="logo-icon">T</div>
+            </div>
+            <h1>TypeFlow</h1>
+            <p class="subtitle">AI-Powered Typing Test with Smart Word Suggestions</p>
+        </header>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title"><span class="loading"></span>Speed</span>
+                    <div class="stat-icon speed-icon">⚡</div>
+                </div>
+                <div class="stat-value"><span id="speed-value">0</span> WPM</div>
+                <div class="stat-change" id="speed-change">
+                    <span class="change-neutral">Ready to start</span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title"><span class="loading"></span>Accuracy</span>
+                    <div class="stat-icon accuracy-icon">🎯</div>
+                </div>
+                <div class="stat-value"><span id="accuracy-value">0</span>%</div>
+                <div class="stat-change" id="accuracy-change">
+                    <span class="change-neutral">Perfect start</span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title"><span class="loading"></span>Score</span>
+                    <div class="stat-icon score-icon">🏆</div>
+                </div>
+                <div class="stat-value"><span id="score-value">0</span></div>
+                <div class="stat-change" id="score-change">
+                    <span class="change-neutral">Let's go!</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="progress-section">
+            <div class="progress-header">
+                <span class="progress-title">📈 Daily Progress</span>
+                <span class="progress-value" id="progress-percent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+        
+        <div class="control-panel">
+            <button class="control-btn" onclick="generateNewWords()">
+                🔄 New Words
+            </button>
+            <button class="control-btn" onclick="resetStats()">
+                🎯 Reset Stats
+            </button>
+            <button class="control-btn" onclick="toggleKeyboard()">
+                ⌨️ Toggle Keyboard
+            </button>
+            <button class="control-btn" id="ai-suggestions-btn">
+                🤖 AI Suggestions
+            </button>
+            <select class="difficulty-selector" id="difficulty-selector">
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+                <option value="coding">Coding</option>
+                <option value="ai">AI Smart</option>
+            </select>
+        </div>
+        
+        <div class="typing-section">
+            <div class="word-display" id="word-display"></div>
+            
+            <div class="current-key-display">
+                <div class="current-key-label">Next Key</div>
+                <div class="current-key" id="current-key">A</div>
+            </div>
+            
+            <div class="input-area">
+                <input type="text" class="hidden-input" id="typing-input" 
+                       autocomplete="off" 
+                       autocorrect="off" 
+                       autocapitalize="off" 
+                       spellcheck="false">
+                <div class="start-prompt" id="start-prompt">
+                    ✨ Click here to start typing (focus this area)
+                </div>
+            </div>
+        </div>
+        
+        <div class="keyboard-section" id="keyboard-section">
+            <h3 class="keyboard-title">⌨️ Visual Keyboard & Heatmap</h3>
+            <div class="keyboard" id="keyboard">
+                <!-- Keyboard rows will be generated by JavaScript -->
+            </div>
+            <div class="heatmap-container">
+                <canvas id="heatmap-canvas"></canvas>
+            </div>
+        </div>
+        
+        <div class="tips-section">
+            <div class="tips-title">
+                💡 Pro Tips
+            </div>
+            <div class="tips-content">
+                Type directly over the letters. Mistakes will show what you typed above the incorrect character. 
+                Focus on accuracy first, then speed. The heatmap shows your most-used keys.
+                <br><br>
+                <strong>🤖 AI Smart Mode:</strong> Select "AI Smart" difficulty for adaptive word suggestions based on your performance. Words become more challenging as you improve!
+            </div>
+        </div>
+        
+        <footer>
+            <p>✨ TypeFlow 2024 • AI-Powered Typing Test • Practice makes perfect</p>
+        </footer>
+        
+        <div class="focus-indicator" id="focus-indicator">Typing area focused - start typing!</div>
     </div>
-    <button id="restart">Restart Test</button>
-  </div>
-  <script src="script.js"></script>
+
+    <script src="script.js"></script>
 </body>
 </html>
